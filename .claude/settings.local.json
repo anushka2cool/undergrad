@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "WebFetch(domain:neuroscience.uic.edu)",
+      "WebSearch",
+      "WebFetch(domain:gpn.uic.edu)",
+      "WebFetch(domain:bme.uic.edu)",
+      "WebFetch(domain:hetling.lab.uic.edu)",
+      "WebFetch(domain:www.biorxiv.org)"
+    ]
+  }
+}

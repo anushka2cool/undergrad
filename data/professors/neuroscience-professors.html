@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UIC Neuroscience Faculty — Anushka's Research Notes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f0f4f8;
+    color: #2d3748;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+    color: white;
+    padding: 24px 32px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  header h1 { font-size: 1.6rem; font-weight: 700; }
+  header p  { font-size: 0.9rem; opacity: 0.8; margin-top: 4px; }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px 32px;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: #718096;
+  }
+  .stat { display: flex; align-items: center; gap: 6px; }
+  .stat strong { color: #2b6cb0; font-size: 1.1rem; }
+
+  /* ── Controls ── */
+  .controls {
+    padding: 16px 32px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 220px;
+    max-width: 400px;
+    padding: 8px 14px;
+    border: 1.5px solid #cbd5e0;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus { border-color: #2b6cb0; }
+
+  .filter-btn {
+    padding: 7px 16px;
+    border: 1.5px solid #cbd5e0;
+    border-radius: 8px;
+    background: white;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #4a5568;
+    font-weight: 500;
+  }
+  .filter-btn.active {
+    background: #2b6cb0;
+    border-color: #2b6cb0;
+    color: white;
+  }
+  .filter-btn:hover:not(.active) { border-color: #2b6cb0; color: #2b6cb0; }
+
+  .export-btn {
+    padding: 7px 16px;
+    border: 1.5px solid #38a169;
+    border-radius: 8px;
+    background: white;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: #38a169;
+    font-weight: 500;
+    margin-left: auto;
+    transition: all 0.2s;
+  }
+  .export-btn:hover { background: #38a169; color: white; }
+
+  /* ── Section headings ── */
+  .section-heading {
+    padding: 20px 32px 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #718096;
+  }
+
+  /* ── Grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+    padding: 0 32px 32px;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: white;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.2s;
+    overflow: hidden;
+  }
+  .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.10); }
+
+  .card.flagged {
+    border-left: 4px solid #2b6cb0;
+  }
+
+  .card-header {
+    padding: 16px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .card-name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .card-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1a202c;
+    line-height: 1.3;
+  }
+
+  .badge-flagged {
+    background: #ebf8ff;
+    color: #2b6cb0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 12px;
+    white-space: nowrap;
+    border: 1px solid #bee3f8;
+    flex-shrink: 0;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: #718096;
+  }
+  .card-meta span { display: flex; align-items: center; gap: 3px; }
+
+  .card-research {
+    padding: 0 16px 10px;
+    font-size: 0.83rem;
+    color: #4a5568;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .card-why {
+    margin: 0 16px 10px;
+    padding: 8px 10px;
+    background: #ebf8ff;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    color: #2c5282;
+    line-height: 1.4;
+  }
+  .card-why strong { display: block; margin-bottom: 2px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }
+
+  /* ── Status selector ── */
+  .card-status {
+    padding: 0 16px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+  }
+  .card-status label { color: #718096; font-weight: 600; }
+  .status-select {
+    padding: 4px 8px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    background: white;
+    outline: none;
+  }
+  .status-select:focus { border-color: #2b6cb0; }
+
+  /* Status colors */
+  .status-select[data-status="emailed"]   { border-color: #f6ad55; background: #fffaf0; }
+  .status-select[data-status="responded"] { border-color: #68d391; background: #f0fff4; }
+  .status-select[data-status="meeting"]   { border-color: #76e4f7; background: #e6fffa; }
+
+  /* ── Links ── */
+  .card-links {
+    padding: 0 16px 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-links a {
+    font-size: 0.78rem;
+    color: #2b6cb0;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border: 1px solid #bee3f8;
+    border-radius: 6px;
+    background: #ebf8ff;
+    transition: background 0.15s;
+  }
+  .card-links a:hover { background: #bee3f8; }
+
+  /* ── Notes ── */
+  .card-notes-section {
+    border-top: 1px solid #e2e8f0;
+    padding: 12px 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .notes-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #a0aec0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .save-indicator {
+    font-size: 0.68rem;
+    color: #38a169;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .save-indicator.visible { opacity: 1; }
+
+  .notes-textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 8px 10px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    font-family: inherit;
+    color: #2d3748;
+    resize: vertical;
+    outline: none;
+    line-height: 1.5;
+    transition: border-color 0.2s;
+    background: #fafafa;
+  }
+  .notes-textarea:focus { border-color: #2b6cb0; background: white; }
+  .notes-textarea::placeholder { color: #cbd5e0; }
+
+  /* ── Hidden card ── */
+  .card.hidden { display: none; }
+
+  /* ── Empty state ── */
+  .empty-state {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 48px;
+    color: #a0aec0;
+    font-size: 1rem;
+  }
+
+  /* ── Scrollbar ── */
+  textarea::-webkit-scrollbar { width: 4px; }
+  textarea::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>UIC Neuroscience Faculty</h1>
+  <p>Graduate Program in Neuroscience · Scraped May 2026 · Anushka's research notes</p>
+</header>
+
+<div class="stats-bar">
+  <div class="stat"><strong id="stat-total">76</strong> professors</div>
+  <div class="stat"><strong id="stat-flagged">13</strong> flagged relevant</div>
+  <div class="stat"><strong id="stat-notes">0</strong> with notes</div>
+  <div class="stat"><strong id="stat-contacted">0</strong> contacted</div>
+</div>
+
+<div class="controls">
+  <input class="search-box" type="text" id="search" placeholder="Search by name or research area…" oninput="applyFilters()">
+  <button class="filter-btn active" id="btn-all"     onclick="setFilter('all')">All (76)</button>
+  <button class="filter-btn"        id="btn-flagged" onclick="setFilter('flagged')">Relevant (13)</button>
+  <button class="filter-btn"        id="btn-notes"   onclick="setFilter('notes')">Has Notes</button>
+  <button class="export-btn" onclick="exportNotes()">Export Notes</button>
+</div>
+
+<div id="section-flagged-heading" class="section-heading">Flagged as Relevant to Your Interests</div>
+<div class="grid" id="grid-flagged"></div>
+
+<div id="section-all-heading" class="section-heading">All Other Faculty</div>
+<div class="grid" id="grid-all"></div>
+
+<script>
+const professors = [
+  // ── FLAGGED ──────────────────────────────────────────────────────────────
+  {
+    name: "Hetling, John", title: "Associate Professor", dept: "Bioengineering",
+    research: "Application of neural engineering techniques and tools to vision science",
+    profile: "https://gpn.uic.edu/profiles/hetling-john/",
+    flagged: true,
+    why: "DIRECT neural engineering match — uses engineering tools to study the nervous system (vision)"
+  },
+  {
+    name: "Patton, James", title: "Professor", dept: "Bioengineering",
+    research: "Robotic teaching, dynamic balance control, haptics, modeling of the human-machine interface, and robot-facilitated recovery from a brain injury",
+    profile: "https://gpn.uic.edu/profiles/patton-james/",
+    flagged: true,
+    why: "Human-machine interface + robot-facilitated brain injury recovery = core BCI territory"
+  },
+  {
+    name: "Madhavan, Sangeetha", title: "Professor", dept: "Physical Therapy",
+    research: "Therapeutic approaches to advance neurorehabilitation technologies like transcranial magnetic stimulation (TMS) and transcranial direct current stimulation (tDCS)",
+    profile: "https://gpn.uic.edu/profiles/madhavan-sangeetha/",
+    flagged: true,
+    why: "Brain stimulation technologies (TMS/tDCS) — closely related to neural engineering and BCIs"
+  },
+  {
+    name: "Avanaki, Kamran", title: "Associate Professor", dept: "",
+    research: "Brain imaging using optical and photoacoustic approaches; traumatic brain injury assessment and machine learning analysis",
+    profile: "https://gpn.uic.edu/profiles/avanaki-kamran/",
+    flagged: true,
+    why: "Brain imaging + machine learning = computational neuroscience overlap"
+  },
+  {
+    name: "Jung, Erica", title: "Assistant Professor", dept: "Biological Sciences",
+    research: "Neuroimaging, micro- and nanotechnologies",
+    profile: "https://gpn.uic.edu/profiles/jung-eric/",
+    flagged: true,
+    why: "Nanotechnologies for neural applications + neuroimaging = directly relevant to BCI hardware"
+  },
+  {
+    name: "Schonfeld, Dan", title: "Professor", dept: "Electrical & Computer Engineering",
+    research: "Signal, Image, and Video Processing; Video Communications; Pattern Recognition; Genomic Signal Processing",
+    profile: "https://gpn.uic.edu/profiles/schonfeld-dan-2/",
+    flagged: true,
+    why: "Signal processing + pattern recognition = core computational tools for BCI data analysis"
+  },
+  {
+    name: "Sharma, Kamal", title: "Associate Professor", dept: "",
+    research: "Neural control of motor behaviors",
+    profile: "https://gpn.uic.edu/profiles/sharma-kamal/",
+    flagged: true,
+    why: "Motor control is the #1 application domain for BCIs (restoring movement in paralysis)"
+  },
+  {
+    name: "Thulborn, Keith", title: "Professor", dept: "",
+    research: "Development of MRI technology for functional, physiological and metabolic investigations",
+    profile: "https://gpn.uic.edu/profiles/thulborn-keith/",
+    flagged: true,
+    why: "Develops brain imaging technology — engineering/neuroscience intersection"
+  },
+  {
+    name: "Tseng, Kuei", title: "Professor", dept: "", email: "tsengky@uic.edu",
+    research: "Neural Circuit Mechanisms underlying the Development of Mental Disorders",
+    profile: "https://gpn.uic.edu/profiles/tseng-kuei/",
+    flagged: true,
+    why: "Neural circuit-level work = foundational for computational neuroscience"
+  },
+  {
+    name: "Leshikar, Eric", title: "Assistant Professor", dept: "",
+    research: "Aging and memory; fMRI; neuroscience; social and emotional memory across the lifespan; cognitive neuroscience of aging; long-term memory formation",
+    profile: "https://gpn.uic.edu/profiles/leshikar-eric/",
+    flagged: true,
+    why: "fMRI + cognitive neuroscience = neuroimaging and computational methods"
+  },
+  {
+    name: "Smalheiser, Neil", title: "Associate Professor", dept: "",
+    research: "Biomedical informatics, data science, text mining, knowledge discovery, neuroscience, psychiatry",
+    profile: "https://gpn.uic.edu/profiles/smalheiser-neil/",
+    flagged: true,
+    why: "Data science applied to neuroscience = computational neuroscience"
+  },
+  {
+    name: "Keinath, Alexandra", title: "Assistant Professor", dept: "",
+    research: "Neural circuits",
+    profile: "https://gpn.uic.edu/profiles/keinath-alexandra/",
+    flagged: true,
+    why: "Neural circuit work — visit profile page for more detail"
+  },
+  {
+    name: "Eddington, David", title: "Professor", dept: "Bioengineering",
+    research: "Microfluidics",
+    profile: "https://gpn.uic.edu/profiles/eddington-david/",
+    flagged: true,
+    why: "Bioengineering — microfluidics has applications in neural interface fabrication"
+  },
+
+  // ── ALL OTHER FACULTY ────────────────────────────────────────────────────
+  { name: "Abrams, Charles", title: "Professor", dept: "", research: "Diseases of myelin, Gap junctions in glia, Axon-Glia interactions", profile: "https://gpn.uic.edu/profiles/abrams-charles-2/" },
+  { name: "Ajilore, Olusola", title: "Professor", dept: "", research: "Brain connectivity patterns in major depressive disorder using structural and functional imaging", profile: "https://gpn.uic.edu/profiles/ajilore-olusola-2/" },
+  { name: "Alfonso, Aixa", title: "Associate Professor", dept: "", research: "Regulation of Neuronal Polarity and Acquisition of Neuronal Fate in C. Elegans", profile: "https://gpn.uic.edu/profiles/alfonso-aixa/" },
+  { name: "Art, Jonathan", title: "Associate Professor", dept: "", research: "Hair cell physiology in hearing and balance; electrophysiological and optical methods", profile: "https://gpn.uic.edu/profiles/art-john/" },
+  { name: "Auta, James", title: "Associate Professor", dept: "", research: "Nicotine and benzodiazepine pharmacology; anticonvulsant treatments", profile: "https://gpn.uic.edu/profiles/auta-james/" },
+  { name: "Bongarzone, Ernesto", title: "Professor", dept: "", research: "Pathogenic mechanisms affecting lysosome-autophagy; therapeutics for MS, Parkinson's and CTE", profile: "https://gpn.uic.edu/profiles/bongarzone-ernesto/" },
+  { name: "Brady, Scott", title: "Professor", dept: "", research: "Axonal transport, neuronal cytoskeleton and pathogenic mechanisms in neurodegenerative diseases", profile: "https://gpn.uic.edu/profiles/brady-scott/" },
+  { name: "Brodie, Mark", title: "Professor", dept: "", research: "Alcohol action on the ventral tegmental area; chronic alcohol exposure and withdrawal", profile: "https://gpn.uic.edu/profiles/brodie-mark/" },
+  { name: "Calik, Michael", title: "Assistant Professor", dept: "", research: "Neuroscience of sleep and breathing; Interactions of sleep, metabolism, and exercise", profile: "https://gpn.uic.edu/profiles/calik-michael/" },
+  { name: "Carrithers, Michael", title: "Associate Professor", dept: "", email: "mcar1@uic.edu", research: "Translational and clinical approach to develop novel treatment of multiple sclerosis and viral illness", profile: "https://gpn.uic.edu/profiles/carrithers-michael/" },
+  { name: "Chang, Chieh", title: "Professor", dept: "", research: "Mechanisms underlying neural circuit assembly and regeneration, and age-related neurodegenerative diseases", profile: "https://gpn.uic.edu/profiles/chang-chieh/" },
+  { name: "Chauhan, Neelima", title: "Associate Professor", dept: "", research: "Research not listed", profile: "https://gpn.uic.edu/profiles/chauhan-neelima/" },
+  { name: "Childs, Emma", title: "Associate Professor", dept: "", research: "Addictive disorders; associative processes between abused drugs and cues in humans", profile: "https://gpn.uic.edu/profiles/childs-emma/" },
+  { name: "Chuang, Chiou-Fen", title: "Associate Professor", dept: "", research: "Mechanisms of sensory diversity at molecular and neural circuit levels", profile: "https://gpn.uic.edu/profiles/chiou-fen-chuang/" },
+  { name: "Cologna, Stephanie", title: "Assistant Professor", dept: "", research: "Mass spectrometry, proteomics, lipidomics, neurodegeneration, lysosomal storage diseases", profile: "https://gpn.uic.edu/profiles/cologna-stephanie/" },
+  { name: "Coughlin, Christine", title: "Assistant Professor", dept: "", research: "Memory processes", profile: "https://gpn.uic.edu/profiles/coughlin-christine/" },
+  { name: "Crane, Natania", title: "Assistant Professor", dept: "", research: "Brain and behavioral factors in substance use disorders; cannabis, alcohol, nicotine; mood disorders", profile: "https://gpn.uic.edu/profiles/crane-natania/" },
+  { name: "Dixon, Mark", title: "Clinical Professor", dept: "Rehabilitation Sciences", research: "Autism, developmental disabilities", profile: "https://gpn.uic.edu/profiles/dixon-mark/" },
+  { name: "Eisenlohr-Moul, Tory", title: "Assistant Professor", dept: "Psychiatry", email: "temo@uic.edu", research: "Behavioral patterns across menstrual cycles; suicide, substance abuse", profile: "https://gpn.uic.edu/profiles/eisenlohr-moul-tory/" },
+  { name: "Gao, Ruixuan (Ray)", title: "Assistant Professor", dept: "", research: "Anatomy and (dys)function of the nervous system, such as ultrastructure of synapses", profile: "https://gpn.uic.edu/profiles/gao-ruixuan-ray/" },
+  { name: "Glover, Elizabeth", title: "Assistant Professor", dept: "", research: "Neurocircuitry of reward and aversion; addiction; alcohol use disorder; prefrontal cortex", profile: "https://gpn.uic.edu/profiles/glover-elizabeth/" },
+  { name: "Gong, Liang-Wei", title: "Professor", dept: "", research: "Presynaptic calcium signaling and synaptic vesicle recycling", profile: "https://gpn.uic.edu/profiles/gong-liang-wei/" },
+  { name: "Gowrishankar, Swetha", title: "Assistant Professor", dept: "", email: "swethag@uic.edu", research: "Aging and neurodegenerative disorders", profile: "https://gpn.uic.edu/profiles/gowrishankar-swetha/" },
+  { name: "Grassi, Michael", title: "Associate Professor", dept: "", research: "Molecular basis of common blinding retinal conditions", profile: "https://gpn.uic.edu/profiles/grassi-michael/" },
+  { name: "Grayson, Dennis", title: "Professor", dept: "", research: "Environment-brain interactions; epigenetic mechanisms; psychiatric disorders", profile: "https://gpn.uic.edu/profiles/grayson-dennis/" },
+  { name: "Guidotti, Alessandro", title: "Distinguished Professor", dept: "", research: "Chronic alcohol exposure; schizophrenia; epigenetics", profile: "https://gpn.uic.edu/profiles/guidotti-alessandro/" },
+  { name: "Jeffery, Constance", title: "Professor", dept: "Biological Sciences", research: "Protein structure and function; genetic mutations that lead to disease", profile: "https://gpn.uic.edu/profiles/jeffery-constance/" },
+  { name: "Kazlauskas, Andrius", title: "Professor", dept: "Ophthalmology & Visual Sciences", research: "Signaling events underlying pathogenesis of cancer and retinal disorders", profile: "https://gpn.uic.edu/profiles/kazlauskas-andrius/" },
+  { name: "Klumpp, Heide", title: "Associate Professor", dept: "Psychiatry", research: "Anxiety and depression", profile: "https://gpn.uic.edu/profiles/klumpp-heide/" },
+  { name: "Lazarov, Orly", title: "Professor", dept: "", research: "Cellular and molecular processes underlying cognition and cognitive dysfunction in Alzheimer's disease", profile: "https://gpn.uic.edu/profiles/lazarov-orly/" },
+  { name: "Loeb, Jeffrey", title: "Professor", dept: "", research: "Neuregulins in development; human epilepsy; novel therapeutics for neurological disorders", profile: "https://gpn.uic.edu/profiles/loeb-jeffrey/" },
+  { name: "Lutz, Sarah", title: "Assistant Professor", dept: "", research: "Neuroinflammatory diseases, multiple sclerosis, experimental autoimmune encephalomyelitis", profile: "https://gpn.uic.edu/profiles/lutz-sarah/" },
+  { name: "Lysakowski, Anna", title: "Professor", dept: "", research: "Anatomy and cell biology of peripheral vestibular sensory organs and their associated mitochondria", profile: "https://gpn.uic.edu/profiles/lysakowski-anna/" },
+  { name: "Maki, Pauline", title: "Professor", dept: "Psychiatry", research: "Women's health, hormones, menopause, pregnancy, depression, fMRI, Alzheimer's, sex differences", profile: "https://gpn.uic.edu/profiles/maki-pauline/" },
+  { name: "McAnany, Jason", title: "Assistant Professor", dept: "Ophthalmology & Visual Sciences", research: "Visual function in retinal disease", profile: "https://gpn.uic.edu/profiles/mcanany-jason/" },
+  { name: "Minshall, Richard", title: "Professor", dept: "Pharmacology", research: "Vascular biology; cell receptors and signaling", profile: "https://gpn.uic.edu/profiles/minshall-richard/" },
+  { name: "Morfini, Gerardo", title: "Assistant Professor", dept: "Anatomy & Cell Biology", research: "Pathogenic mechanisms and protein kinases in progressive neurodegenerative disorders", profile: "https://gpn.uic.edu/profiles/morfini-gerardo/" },
+  { name: "Morgan-Short, Kara", title: "Professor", dept: "Hispanic & Italian Studies", research: "Neurocognitive mechanisms of adult-learned language; explicit/implicit learning and memory; electrophysiology", profile: "https://gpn.uic.edu/profiles/morgan-short-kara/" },
+  { name: "Pandey, Dilip", title: "Associate Professor", dept: "", research: "Chronic diseases with an interest in neurologic and cardiovascular diseases", profile: "https://gpn.uic.edu/profiles/pandey-dilip/" },
+  { name: "Peñalver Bernabé, Beatriz", title: "Assistant Professor", dept: "", research: "Host-microbial interactions during pregnancy and postpartum, perinatal depression and anxiety", profile: "https://gpn.uic.edu/profiles/penalver-bernabe-beatriz/" },
+  { name: "Peters, Christian", title: "Assistant Professor", dept: "", research: "Neurobiology of nicotine dependence", profile: "https://gpn.uic.edu/profiles/peters-christian/" },
+  { name: "Pinna, Graziano", title: "Associate Professor", dept: "", research: "Antidepressant and anxiolytic drug mechanisms in models of affective/cognitive disorders, aggression, schizophrenia, and PTSD", profile: "https://gpn.uic.edu/profiles/pinna-graziano/" },
+  { name: "Pliskin, Neil", title: "Professor", dept: "", research: "Memory disorders, neuropsychological symptoms of medical illness and in particular brain trauma", profile: "https://gpn.uic.edu/profiles/pliskin-neil/" },
+  { name: "Ragozzino, Michael", title: "Professor", dept: "", research: "Neurobiology of learning and memory, neurodevelopment disorders, neuropharmacology", profile: "https://gpn.uic.edu/profiles/ragozzino-michael/" },
+  { name: "Rasenick, Mark", title: "Distinguished Professor", dept: "", research: "Neurobiology of depression and antidepressant action: G protein signaling and the cytoskeleton", profile: "https://gpn.uic.edu/profiles/rasenick-mark/" },
+  { name: "Richmond, Janet", title: "Professor", dept: "", research: "C. elegans synapse assembly and ultrastructure, synaptic transmission, ion channel function, autophagy", profile: "https://gpn.uic.edu/profiles/richmond-janet/" },
+  { name: "Riley, Andrew", title: "Assistant Professor", dept: "", email: "apriley@uic.edu", research: "Chemical neuroscience, drug discovery, opioid and ion channel pharmacology", profile: "https://gpn.uic.edu/profiles/riley-andrew/" },
+  { name: "Roitman, Jamie", title: "Associate Professor", dept: "", research: "Adolescent alcohol and cannabinoid use, decision-making, prefrontal cortex", profile: "https://gpn.uic.edu/profiles/roitman-jamie/" },
+  { name: "Roitman, Mitchell", title: "Professor", dept: "", email: "mroitman@uic.edu", research: "Feeding and drug-taking; obesity and drug addiction; dopamine and striatal circuitry", profile: "https://gpn.uic.edu/profiles/roitman-mitchell/" },
+  { name: "Rosenblatt, Mark", title: "Professor", dept: "", research: "Innovation and the translation of basic discoveries in the laboratory into relevant therapies for patients in the context of vision", profile: "https://gpn.uic.edu/profiles/rosenblatt-mark/" },
+  { name: "Roth, Steven", title: "Michael Reese Endowed Professor", dept: "", research: "Neuroanesthesia, and anesthesia and the eye", profile: "https://gpn.uic.edu/profiles/roth-steven/" },
+  { name: "Salles, Angeles", title: "Assistant Professor", dept: "", research: "Auditory communication and complex sound processing", profile: "https://gpn.uic.edu/profiles/salles-angeles/" },
+  { name: "Slavin, Konstantin", title: "Professor", dept: "Neurology & Rehabilitation / Neurosurgery", research: "Parkinson's Disease; pain", profile: "https://gpn.uic.edu/profiles/slavin-konstantin/" },
+  { name: "Song, Fei", title: "Associate Professor", dept: "", research: "Neuroinflammation, neurodegeneration and targeted therapeutics in human neurological disorder diseases", profile: "https://gpn.uic.edu/profiles/song-fei/" },
+  { name: "Sparta, Dennis", title: "Assistant Professor", dept: "", research: "Research not listed — visit profile", profile: "https://gpn.uic.edu/profiles/sparta-dennis/" },
+  { name: "Tai, Leon", title: "Assistant Professor", dept: "", research: "Barrier and neuronal dysfunction in aging and neurodegenerative disorders", profile: "https://gpn.uic.edu/profiles/tai-leon/" },
+  { name: "Testai, Fernando", title: "Associate Professor", dept: "", research: "Identification of new pathogenic processes leading to brain damage after stroke", profile: "https://gpn.uic.edu/profiles/testai-fernando/" },
+  { name: "Valyi-Nagy, Tibor", title: "Professor", dept: "Pathology", research: "Mechanisms of herpes simplex virus infection-induced acute and chronic neurodegeneration; Brain tumors", profile: "https://gpn.uic.edu/profiles/valyi-nagy-tibor/" },
+  { name: "Vlasits, Anna Louise", title: "Assistant Professor", dept: "Ophthalmology & Visual Sciences", research: "Information flows through and is filtered by neural circuits in the retina; motion and color processing", profile: "https://gpn.uic.edu/profiles/vlasits-anna/" },
+  { name: "Wang, Zaije (Jim)", title: "Professor", dept: "Biopharmaceutical Sciences", research: "Chronic pain; Drug addiction; Multiple sclerosis; Natural products; CNS delivery", profile: "https://gpn.uic.edu/profiles/wang-zaije-jim/" },
+  { name: "Weinberg, Guy", title: "Professor", dept: "Anesthesiology", research: "Mechanisms and treatment of local anesthetic cardiac toxicity, organ preservation", profile: "https://gpn.uic.edu/profiles/weinberg-guy/" },
+  { name: "Wheeler, Peggy", title: "Professor", dept: "Anesthesiology", research: "Neuroanesthesiology, Mechanisms of Neuroprotection, Cerebral Vasospasm", profile: "https://gpn.uic.edu/profiles/wheeler-peggy/" },
+  { name: "Zak, Joseph", title: "Assistant Professor", dept: "Biological Sciences", email: "jdzak@uic.edu", research: "Uncover the role of learning in the development, refinement, and organization of neural circuits in sensory systems", profile: "https://gpn.uic.edu/profiles/zak-joseph/" }
+];
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function storageKey(name, field) {
+  return `uic_prof_${name.replace(/\s+/g,'_')}_${field}`;
+}
+
+function saveNote(name, value) {
+  localStorage.setItem(storageKey(name, 'note'), value);
+}
+
+function loadNote(name) {
+  return localStorage.getItem(storageKey(name, 'note')) || '';
+}
+
+function saveStatus(name, value) {
+  localStorage.setItem(storageKey(name, 'status'), value);
+}
+
+function loadStatus(name) {
+  return localStorage.getItem(storageKey(name, 'status')) || 'none';
+}
+
+// ── Render ───────────────────────────────────────────────────────────────────
+function makeCard(prof) {
+  const note   = loadNote(prof.name);
+  const status = loadStatus(prof.name);
+
+  const card = document.createElement('div');
+  card.className = `card${prof.flagged ? ' flagged' : ''}`;
+  card.dataset.name     = prof.name.toLowerCase();
+  card.dataset.research = prof.research.toLowerCase();
+  card.dataset.flagged  = prof.flagged ? '1' : '0';
+  card.dataset.hasNote  = note ? '1' : '0';
+  card.dataset.status   = status;
+
+  const emailLink = prof.email
+    ? `<a href="mailto:${prof.email}">✉ ${prof.email}</a>`
+    : '';
+
+  const whyBlock = prof.flagged && prof.why
+    ? `<div class="card-why"><strong>Why relevant</strong>${prof.why}</div>`
+    : '';
+
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="card-name-row">
+        <div class="card-name">${prof.name}</div>
+        ${prof.flagged ? '<span class="badge-flagged">⭐ Relevant</span>' : ''}
+      </div>
+      <div class="card-meta">
+        <span>🎓 ${prof.title}</span>
+        ${prof.dept ? `<span>· ${prof.dept}</span>` : ''}
+      </div>
+    </div>
+    <div class="card-research">"${prof.research}"</div>
+    ${whyBlock}
+    <div class="card-status">
+      <label>Status:</label>
+      <select class="status-select" data-status="${status}" onchange="onStatusChange(this, '${prof.name}')">
+        <option value="none"      ${status==='none'      ?'selected':''}>Not contacted</option>
+        <option value="emailed"   ${status==='emailed'   ?'selected':''}>📧 Emailed</option>
+        <option value="responded" ${status==='responded' ?'selected':''}>✅ Responded</option>
+        <option value="meeting"   ${status==='meeting'   ?'selected':''}>📅 Meeting scheduled</option>
+      </select>
+    </div>
+    <div class="card-links">
+      <a href="${prof.profile}" target="_blank">🔗 View Profile</a>
+      ${emailLink}
+    </div>
+    <div class="card-notes-section">
+      <div class="notes-label">
+        My Notes
+        <span class="save-indicator" id="si-${prof.name.replace(/\s+/g,'-').replace(/[^a-zA-Z0-9-]/g,'')}">✓ Saved</span>
+      </div>
+      <textarea
+        class="notes-textarea"
+        placeholder="Add your thoughts — interesting papers, questions to ask, connection to your interests, follow-up actions…"
+        oninput="onNoteInput(this, '${prof.name}')"
+      >${note}</textarea>
+    </div>
+  `;
+
+  return card;
+}
+
+let noteTimers = {};
+
+function onNoteInput(el, name) {
+  clearTimeout(noteTimers[name]);
+  noteTimers[name] = setTimeout(() => {
+    saveNote(name, el.value);
+    el.closest('.card').dataset.hasNote = el.value ? '1' : '0';
+    const id = 'si-' + name.replace(/\s+/g,'-').replace(/[^a-zA-Z0-9-]/g,'');
+    const indicator = document.getElementById(id);
+    if (indicator) {
+      indicator.classList.add('visible');
+      setTimeout(() => indicator.classList.remove('visible'), 1800);
+    }
+    updateStats();
+  }, 600);
+}
+
+function onStatusChange(el, name) {
+  const val = el.value;
+  saveStatus(name, val);
+  el.dataset.status = val;
+  el.closest('.card').dataset.status = val;
+  updateStats();
+}
+
+// ── Filter / Search ───────────────────────────────────────────────────────────
+let currentFilter = 'all';
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + f).classList.add('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  let visibleFlagged = 0, visibleAll = 0;
+
+  document.querySelectorAll('.card').forEach(card => {
+    const matchSearch = !q || card.dataset.name.includes(q) || card.dataset.research.includes(q);
+    const matchFilter =
+      currentFilter === 'all'     ? true :
+      currentFilter === 'flagged' ? card.dataset.flagged === '1' :
+      currentFilter === 'notes'   ? card.dataset.hasNote === '1' :
+      true;
+
+    const show = matchSearch && matchFilter;
+    card.classList.toggle('hidden', !show);
+
+    if (show) {
+      if (card.dataset.flagged === '1') visibleFlagged++;
+      else visibleAll++;
+    }
+  });
+
+  // Show/hide section headings
+  document.getElementById('section-flagged-heading').style.display = visibleFlagged ? '' : 'none';
+  document.getElementById('section-all-heading').style.display = visibleAll ? '' : 'none';
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+function updateStats() {
+  const cards = document.querySelectorAll('.card');
+  let notes = 0, contacted = 0;
+  cards.forEach(c => {
+    if (c.dataset.hasNote === '1') notes++;
+    if (c.dataset.status && c.dataset.status !== 'none') contacted++;
+  });
+  document.getElementById('stat-notes').textContent = notes;
+  document.getElementById('stat-contacted').textContent = contacted;
+}
+
+// ── Export Notes ─────────────────────────────────────────────────────────────
+function exportNotes() {
+  const lines = ['# Anushka\'s Professor Notes Export', `Generated: ${new Date().toLocaleDateString()}`, ''];
+  professors.forEach(p => {
+    const note = loadNote(p.name);
+    const status = loadStatus(p.name);
+    if (note || status !== 'none') {
+      lines.push(`## ${p.name}`);
+      lines.push(`Status: ${status}`);
+      if (note) { lines.push(''); lines.push(note); }
+      lines.push('');
+    }
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'anushka-professor-notes.md';
+  a.click();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+function init() {
+  const gf = document.getElementById('grid-flagged');
+  const ga = document.getElementById('grid-all');
+
+  professors.forEach(p => {
+    const card = makeCard(p);
+    if (p.flagged) gf.appendChild(card);
+    else ga.appendChild(card);
+  });
+
+  updateStats();
+}
+
+init();
+</script>
+</body>
+</html>
